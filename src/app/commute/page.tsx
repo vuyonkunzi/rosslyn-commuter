@@ -1,6 +1,10 @@
+export const instant = false;
+
+import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import ReportForm from './report-form';
-import RouteMap from './route-map';
+// import RouteMap from './route-map';
+import MapWrapper from './map-wrapper';
 
 interface Route {
   id: string;
@@ -43,7 +47,7 @@ async function getReports(): Promise<Report[]> {
   return data ?? [];
 }
 
-export default async function CommutePage() {
+async function CommuteContent() {
   const [routes, reports] = await Promise.all([getRoutes(), getReports()]);
 
   const grouped = routes.reduce<Record<string, Route[]>>((acc, route) => {
@@ -54,14 +58,7 @@ export default async function CommutePage() {
   }, {});
 
   return (
-    <main className="max-w-md mx-auto p-4 pb-24">
-      <h1 className="text-2xl font-bold mb-2">Commute to Rosslyn</h1>
-      <p className="text-gray-600 mb-6">
-        Taxi, bus, and train options from northern Pretoria townships.
-      </p>
-
-      <RouteMap />
-
+    <>
       {Object.entries(grouped).map(([area, areaRoutes]) => (
         <section key={area} className="mb-6">
           <h2 className="font-semibold text-lg mb-2">{area}</h2>
@@ -136,6 +133,23 @@ export default async function CommutePage() {
           }))}
         />
       </section>
+    </>
+  );
+}
+
+export default function CommutePage() {
+  return (
+    <main className="max-w-md mx-auto p-4 pb-24">
+      <h1 className="text-2xl font-bold mb-2">Commute to Rosslyn</h1>
+      <p className="text-gray-600 mb-4">
+        Taxi, bus, and train options from northern Pretoria townships.
+      </p>
+
+      <MapWrapper />
+
+      <Suspense fallback={<p className="text-gray-500 py-4">Loading routes...</p>}>
+        <CommuteContent />
+      </Suspense>
     </main>
   );
 }

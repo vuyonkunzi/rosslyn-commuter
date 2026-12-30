@@ -1,3 +1,5 @@
+export const instant = false;
+
 import { createClient } from '@/lib/supabase/server';
 import CarpoolForm from './carpool-form';
 
